@@ -1,0 +1,23 @@
+name: 알림 보내기
+on:
+  schedule: # UTC. 한국 시간 오전 11:43 ~ 밤 10:53
+    - cron: '43,53 2 * * *'
+    - cron: '3,13,23,33,43,53 3-13 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 시험 알림을 지금 보내기
+        type: boolean
+        default: true
+permissions: { actions: read }
+concurrency: { group: push, cancel-in-progress: false }
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - run: curl -fsSL -o push.mjs "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/push/push.mjs" && node push.mjs
+        env:
+          PUSH_KEYS: ${{ secrets.PUSH_KEYS }}
+          GH_TOKEN: ${{ github.token }}
+          PUSH_TEST: ${{ inputs.test }}

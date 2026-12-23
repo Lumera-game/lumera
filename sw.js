@@ -14,7 +14,7 @@ async function page(req) {
   const c = await open(), old = await saved(); let now = null;
   try { const r = await timed(fetch(ROOT + 'ver.json', { cache: 'no-store' }), old ? 3500 : 8000); if (r.ok) now = await r.json(); } catch (_) { }
   const have = await c.match(HTML);
-  if (have && old && (!now || now.v === old.v)) { map = old.a; return have; } // 인터넷이 없어도 열림
+  if (have && old && (!now || now.h === old.h)) { map = old.a; return have; } // 인터넷이 없어도 열림
   try {
     const r = await fetch(now ? ROOT + 'index.html?v=' + now.v : req, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); if (!now) return r; const b = await r.arrayBuffer();
     if (await hex(b) === now.h && await put(c, HTML, b, 'text/html; charset=utf-8')) { await c.put(VER, new Response(JSON.stringify(now))); map = now.a; clean(c, now); } else map = null; // 서버가 아직 바뀌는 중이면 저장하지 않음
@@ -46,3 +46,6 @@ self.addEventListener('message', e => {
   if (d.t === 'size') e.waitUntil((async () => { const c = await open(); let n = 0; for (const k of await c.keys()) { const r = await c.match(k); n += +(r.headers.get('content-length') || 0); } e.source.postMessage({ t: 'size', n }); })());
   if (d.t === 'clear') e.waitUntil(caches.delete(C).then(() => { map = null; e.source.postMessage({ t: 'cleared' }); }));
 });
+// 폰 알림
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch (_) { } e.waitUntil(self.registration.showNotification(d.t || '루메라', { body: d.b || '', icon: ROOT + 'icon192.png', badge: ROOT + 'icon192.png', tag: d.g || 'lumera', timestamp: d.s || Date.now(), vibrate: [120, 60, 120] })); });
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow(ROOT))); });
