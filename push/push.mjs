@@ -9,7 +9,7 @@ export const times = day => { const r = rngOf(+day.replace(/-/g, '') * 31 + 7); 
 export const FB = [17, 19, 21], LEAD = 5, WAIT = 30;
 export function next(now) { // 다음에 보낼 일. at = 시작 시각(ms)
   const day = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), z = Date.parse(day + 'T00:00:00+09:00');
-  return [...times(day).map(m => ({ k: 'i', at: z + m * 6e4, t: '⚔ 마을 침략', b: '몬스터가 마을로 몰려와! 세계수를 지키러 가자' })), ...FB.map(h => ({ k: 'b', at: z + h * 3600e3, t: '👑 필드 보스', b: '들판·숲·협곡·묘지에 보스가 나타나' }))].filter(e => e.at - now > -3 * 6e4 && e.at - now < WAIT * 6e4).sort((x, y) => x.at - y.at)[0] || null; }
+  return [...times(day).map(m => ({ k: 'i', at: z + m * 6e4, t: '⚔ 마을 침략', b: '몬스터가 마을로 몰려와! 세계수를 지키러 가자' })), ...FB.map(h => ({ k: 'b', at: z + h * 3600e3, t: '👑 필드 보스', b: '일곱 지역에 보스가 나타나' }))].filter(e => e.at - now > -3 * 6e4 && e.at - now < WAIT * 6e4).sort((x, y) => x.at - y.at)[0] || null; }
 // ── 받을 주소 풀기 ──
 export async function open(tok, jwk) { const [pk, iv, c] = tok.split('.').map(un), k = await s.importKey('jwk', jwk, { name: 'ECDH', ...P }, false, ['deriveBits']), pub = await s.importKey('raw', pk, { name: 'ECDH', ...P }, false, []), a = await s.importKey('raw', await s.deriveBits({ name: 'ECDH', public: pub }, k, 256), 'AES-GCM', false, ['decrypt']); return JSON.parse(Buffer.from(await s.decrypt({ name: 'AES-GCM', iv }, a, c)).toString()); }
 // ── 웹 푸시 (RFC 8291 내용 잠그기 + RFC 8292 서명) ──
