@@ -12,7 +12,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // 첫 화면: 버전 표만 먼저 물어보고(아주 작음), 같으면 저장해 둔 것을 바로 엶
 async function page(req) {
   const c = await open(), old = await saved(); let now = null;
-  try { const r = await timed(fetch(ROOT + 'ver.json', { cache: 'no-store' }), old ? 3500 : 8000); if (r.ok) now = await r.json(); } catch (_) { }
+  try { const r = await timed(fetch(ROOT + 'ver.json?t=' + Date.now(), { cache: 'no-store' }), old ? 3500 : 8000); if (r.ok) now = await r.json(); } catch (_) { }
   const have = await c.match(HTML);
   if (have && old && (!now || now.h === old.h)) { map = old.a; return have; } // 인터넷이 없어도 열림
   try {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
 });
 // 처음 온 날: 이미 받은 파일을 다시 받지 않고 그대로 저장
 async function keep(list) {
-  const c = await open(), r = await fetch(ROOT + 'ver.json', { cache: 'no-store' }), now = await r.json();
+  const c = await open(), r = await fetch(ROOT + 'ver.json?t=' + Date.now(), { cache: 'no-store' }), now = await r.json();
   if (!await c.match(HTML)) { const b = await (await fetch(ROOT + 'index.html?v=' + now.v)).arrayBuffer(); if (await hex(b) !== now.h || !await put(c, HTML, b, 'text/html; charset=utf-8')) return; await c.put(VER, new Response(JSON.stringify(now))); map = now.a; }
   for (const p of list) { const h = now.a[p]; if (!h || await c.match(key(p, h))) continue; try { const b = await (await fetch(ROOT + p, { cache: 'force-cache' })).arrayBuffer(); if (await hex(b) === h) await put(c, key(p, h), b, 'application/json'); } catch (_) { } }
 }
