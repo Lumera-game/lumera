@@ -47,5 +47,5 @@ self.addEventListener('message', e => {
   if (d.t === 'clear') e.waitUntil(caches.delete(C).then(() => { map = null; e.source.postMessage({ t: 'cleared' }); }));
 });
 // 폰 알림
-self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch (_) { } e.waitUntil(self.registration.showNotification(d.t || '루메라', { body: d.b || '', icon: ROOT + 'icon192.png', badge: ROOT + 'icon192.png', tag: d.g || 'lumera', timestamp: d.s || Date.now(), vibrate: [120, 60, 120] })); });
+self.addEventListener('push', e => { let d = {}; try { d = e.data.json(); } catch (_) { } e.waitUntil(self.registration.showNotification(d.t || '루메라', { body: d.b || '', icon: ROOT + 'icon192.png', badge: ROOT + 'badge96.png', tag: d.g || 'lumera', timestamp: d.s || Date.now(), vibrate: [120, 60, 120] })); });
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow(ROOT))); });
